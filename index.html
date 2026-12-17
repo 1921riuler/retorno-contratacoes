@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retorno das contratações</title>
+<meta name="description" content="Quanto cada reforço da Série A custou e quanto entregou em minutos e nota, de 2022 a 2026. Preço, idade e origem preveem o acerto? Melhores e piores compras por clube.">
+<meta name="claude:search" content="Retorno das contratações dos clubes da Série A do Brasileirão de 2022 a 2026: valor pago (Transfermarkt), minutos jogados, nota e entrega acima de um reserva típico. Taxa de acerto por faixa de preço, idade e origem, ranking de clubes por gasto e entrega, melhores compras, contratações caras que não jogaram e melhores reforços sem custo. Dados da API-Football e do transfermarkt-datasets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1210;--surface:#141d1a;--line:#26332e;--fg:#eaf1ee;--muted:#9bada6;--accent:#43c493;--hot:#ff8f6b;--warn:#f2c14e;--away:#6ea8ff;
+--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);overflow-x:clip}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--display);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:clamp(28px,3.4vw,38px)}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.topo{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);padding-top:18px}
+.topo a{color:var(--muted);text-decoration:none}
+header h1{font-size:clamp(34px,5vw,52px);max-width:26ch;margin-top:18px}
+header p,.intro{color:var(--muted);max-width:70ch;margin:12px 0 0}
+.kpis{display:flex;flex-wrap:wrap;gap:18px 44px;margin-top:22px}
+.kpis b{display:block;font:700 44px/1 var(--display)}
+.kpis span{font-size:14px;color:var(--muted);max-width:28ch;display:block}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px;align-items:start}
+@media(max-width:900px){.duas{grid-template-columns:minmax(0,1fr)}}
+.painel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.painel h3{font-size:24px}
+.sub{font-size:14px;color:var(--muted);margin:2px 0 12px}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px var(--body);fill:var(--muted)}
+.barras{display:grid;gap:3px;margin-top:16px}
+.br{display:grid;grid-template-columns:250px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px;padding:2px 0}
+.br .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br .n small{color:var(--muted)}
+.br.br-br .n{color:var(--accent);font-weight:600}
+.br .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.trilho{position:relative;height:18px}
+.trilho .bar{position:absolute;top:3px;height:12px;border-radius:3px}
+.trilho .ci{position:absolute;top:8px;height:2px;background:var(--fg);opacity:.5}
+.trilho .zero{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--fg);opacity:.45}
+.eixo{display:grid;grid-template-columns:250px minmax(0,1fr) 56px;gap:10px;font-size:12px;color:var(--muted)}
+.eixo div{display:flex;justify-content:space-between}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px;align-items:center}
+.filtros select,.filtros input{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px var(--body)}
+.filtros input{width:200px}
+.contagem{font-size:14px;color:var(--muted);margin-left:auto}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:600 13px var(--body);color:var(--muted);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th.e,td.e{text-align:left}
+td small{color:var(--muted)}
+tr.br-br td{background:rgba(67,196,147,.07)}
+.mais{margin-top:12px;background:none;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:8px 14px;font:14px var(--body);cursor:pointer}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--line);color:var(--fg)}
+.pill.ok{background:rgba(67,196,147,.2);color:var(--accent)}.pill.ruim{background:rgba(255,143,107,.18);color:var(--hot)}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}
+@media(max-width:1100px){.tres{grid-template-columns:minmax(0,1fr)}}
+.lista{font-size:14px}.lista td{padding:6px 4px}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:8px;flex-wrap:wrap}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(min-width:601px){.br,.eixo{grid-template-columns:300px minmax(0,1fr) 48px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="topo"><a href="https://1921riuler.github.io/">@1921riuler</a><span id="atualizado"></span></div>
+  <h1 id="manchete">Retorno das contratações</h1>
+  <p>Todos os reforços dos clubes da Série A de 2022 a 2026: quanto custaram, segundo o Transfermarkt, e quanto jogaram e renderam no clube na temporada de chegada e na seguinte, segundo a API-Football.</p>
+  <div class="kpis" id="kpis"></div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Pagar mais ajuda, mas pouco</h2>
+  <p class="intro">Um reforço conta como <b>acerto</b> quando joga pelo menos metade dos minutos possíveis e tem nota acima da média da posição na Série A. A barra e o número mostram a taxa de acerto; a linha fina é a faixa de 90%. Ao lado do nome vão o número de contratações e a parte que virou titular (metade dos minutos ou mais), com qualquer nota.</p>
+  <div class="duas">
+   <div class="painel"><h3>Por preço</h3><p class="sub">Valor pago ao clube de origem, em euros</p><div class="barras" id="preco"></div></div>
+   <div class="painel"><h3>Por idade na chegada</h3><p class="sub">Jovens contratados raramente viram titulares nas duas primeiras temporadas</p><div class="barras" id="idade"></div></div>
+   <div class="painel"><h3>Por origem</h3><p class="sub">De onde o jogador veio</p><div class="barras" id="origem"></div></div>
+   <div class="painel"><h3>Pagou acima do valor de mercado?</h3><p class="sub">Preço pago dividido pelo valor de mercado na data da compra</p><div class="barras" id="agio"></div></div>
+  </div>
+  <div class="leg"><span><i style="background:var(--accent)"></i>acerto (titular acima da média)</span><span>linha fina: faixa de 90%</span></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Os clubes</h2>
+  <p class="intro"><b>Entrega</b> soma, jogo a jogo, quanto a nota do reforço passou a de um reserva típico da posição (o percentil 25 de quem jogou 900 minutos). Um jogador 0,3 acima do reserva em 30 jogos entrega 9. <b>Custo por ponto</b> é o gasto com compras dividido pela entrega dessas compras. <b>Vendas</b> é o que o clube recebeu ao revender os reforços do período.</p>
+  <div class="scroll"><table id="clubes"></table></div>
+  <p class="nota">Clubes que passaram poucas temporadas na Série A entre 2022 e 2026 aparecem com menos contratações; o custo por ponto só aparece com entrega acima de 5.</p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Quem acertou e quem errou</h2>
+  <div class="tres">
+   <div class="painel"><h3>Melhores compras</h3><p class="sub">Compras pagas com maior entrega</p><table class="lista" id="melhores"></table></div>
+   <div class="painel"><h3>Caras que pouco jogaram</h3><p class="sub">4 milhões ou mais e menos de 40% dos minutos possíveis</p><table class="lista" id="piores"></table></div>
+   <div class="painel"><h3>Melhores sem custo</h3><p class="sub">Livres e empréstimos sem taxa</p><table class="lista" id="gratis"></table></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Todas as contratações</h2>
+  <p class="intro">Compras pagas e reforços que jogaram pelo menos 900 minutos. Uso é a parte dos minutos possíveis que o jogador jogou no clube; nível é a nota contra a média da posição, encolhida quando há poucos minutos.</p>
+  <div class="filtros">
+   <select id="f-time"><option value="">Todos os clubes</option></select>
+   <select id="f-temp"><option value="">Todas as temporadas</option></select>
+   <select id="f-res"><option value="">Todos os resultados</option><option value="ok">Acertos</option><option value="tit">Titulares</option><option value="pouco">Pouco usados (menos de 20%)</option></select>
+   <input id="f-nome" type="search" placeholder="Buscar jogador">
+   <span class="contagem" id="contagem"></span>
+  </div>
+  <div class="scroll"><table id="tabela"></table></div>
+  <button class="mais" id="mais">Mostrar mais</button>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap texto">
+  <h2>O que prevê o acerto</h2>
+  <p>Uma regressão logística tenta prever o acerto com preço, idade e origem. Para não medir o modelo com os mesmos dados que o ajustaram, cada temporada é prevista com um modelo treinado nas outras.</p>
+  <div class="scroll"><table id="validacao" style="max-width:640px"></table></div>
+  <p id="leitura"></p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap texto">
+  <h2>Como funciona</h2>
+  <p><b>Contratações.</b> Vêm da tabela de transferências do <a href="https://github.com/dcaribou/transfermarkt-datasets">transfermarkt-datasets</a>, retrato de <span id="corte"></span>. Entra toda chegada a um clube que estava na Série A na temporada de chegada (de janeiro a setembro conta a temporada do ano; de outubro a dezembro, a seguinte). Ficam de fora as voltas de empréstimo e as promoções da base do próprio clube. Quando um empréstimo vira compra, a compra soma na contratação original.</p>
+  <p><b>Ligação com os jogos.</b> Cada jogador do Transfermarkt é ligado ao da API-Football pela data de nascimento e pelo nome. Quem não aparece em nenhum elenco da Série A na API (que lista até os inscritos sem minutos) fica marcado como "não inscrito": entra no gasto do clube, mas não nas taxas. Isso inclui jogadores registrados no clube e emprestados logo depois, comuns em clubes de uma mesma rede, como o Botafogo e o RWDM. Contratações para os times sub-20 e B não contam.</p>
+  <p><b>Período avaliado.</b> A temporada de chegada e a seguinte, enquanto o jogador ficou no clube. Os minutos possíveis são os jogos do clube na Série A nesse período vezes 90. Reforços que saíram antes de ter 450 minutos possíveis não entram nas taxas.</p>
+  <p><b>Limites.</b> O valor pago é o do Transfermarkt, não o oficial dos clubes, e falta para parte das compras (aparecem como "não divulgado"). Empréstimos sem taxa e transferências livres ficam juntos em "sem custo". Copas e Estaduais não entram nos minutos. A nota da API resume o jogo numa escala só e favorece quem participa muito do jogo. Reforços de 2026 são avaliados só por uma temporada, e jogadores que demoraram a se firmar (como o Flaco López no Palmeiras) aparecem pior do que foram depois.</p>
+  <p class="nota">Código e método: <a href="https://github.com/1921riuler/base-futebol-br/tree/main/analises/contratacoes">base-futebol-br/analises/contratacoes</a>. Valores em euros.</p>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">Dados: API-Football (minutos e notas) e transfermarkt-datasets (transferências, licença CC0). Publicadas só métricas derivadas. <a href="https://1921riuler.github.io/">Outros projetos</a>.</div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (v, d = 0) => v == null ? '–' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const pct = v => v == null ? '–' : num(v * 100) + '%';
+const mi = v => v == null ? 'n/d' : v === 0 ? 'grátis' : '€ ' + num(v, v < 10 ? 1 : 0) + ' mi';
+const miC = v => !v ? '–' : '€ ' + num(v, v < 10 ? 1 : 0) + ' mi';
+const dataBR = s => s ? s.split('-').reverse().join('/') : '';
+let D, mostrando = 40;
+
+function cabecalho() {
+  const r = D.resumo, p = D.por_preco;
+  const um = Math.round(1 / r.acerto);
+  $('manchete').textContent = `Só 1 em cada ${um} reforços da Série A vira titular acima da média`;
+  $('kpis').innerHTML = [
+    [num(r.contratacoes), `contratações de ${D.periodo[0]} a ${D.periodo[1]}, ${num(r.pagas)} delas pagas`],
+    ['€ ' + num(r.gasto_mi) + ' mi', 'gastos em compras, segundo o Transfermarkt'],
+    [pct(r.titular), 'viraram titulares (metade dos minutos possíveis ou mais)'],
+    [pct(p['7 mi ou mais'].acerto), `de acerto nas compras de 7 milhões ou mais, contra ${pct(p['Sem custo'].acerto)} nas sem custo`],
+  ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+}
+
+function barras(el, tab, ordem) {
+  const max = 0.6;
+  const linhas = ordem.filter(k => tab[k] && tab[k].n).map(k => {
+    const x = tab[k];
+    const w = v => Math.min(100, v / max * 100);
+    return `<div class="br"><div class="n">${esc(k)} <small>${x.n} · ${pct(x.titular)} titulares</small></div>
+      <div class="trilho"><div class="bar" style="left:0;width:${w(x.acerto)}%;background:var(--accent)"></div>
+      <div class="ci" style="left:${w(x.acerto_ic[0])}%;width:${w(x.acerto_ic[1]) - w(x.acerto_ic[0])}%"></div></div>
+      <div class="v">${pct(x.acerto)}</div></div>`;
+  }).join('');
+  $(el).innerHTML = linhas + `<div class="eixo"><span></span><div><span>0%</span><span>20%</span><span>40%</span><span>60%</span></div><span></span></div>`;
+}
+
+function clubes() {
+  const L = D.clubes.filter(c => c.contratacoes >= 10);
+  $('clubes').innerHTML = `<thead><tr><th class="e">Clube</th><th>Contratações</th><th>Compras</th><th>Gasto</th><th>Acerto nas compras</th><th class="esconde">Entrega das compras</th><th>Custo por ponto</th><th class="esconde">Vendas</th><th class="esconde">Temporadas</th></tr></thead><tbody>` +
+    L.map(c => `<tr><td class="e">${esc(c.time)}</td><td>${c.contratacoes}</td><td>${c.pagas}</td><td>${miC(c.gasto_mi)}</td><td>${pct(c.acerto_pagas)}</td>
+      <td class="esconde">${num(c.jogos_acima_pagas, 1)}</td><td>${c.custo_por_jogo == null ? '–' : '€ ' + num(c.custo_por_jogo, 2) + ' mi'}</td>
+      <td class="esconde">${miC(c.vendas_mi)}</td><td class="esconde">${c.temporadas}</td></tr>`).join('') + '</tbody>';
+}
+
+function lista(el, L, col) {
+  $(el).innerHTML = '<tbody>' + L.map(c => `<tr><td class="e">${esc(c.nome)}<br><small>${esc(c.time)} ${c.temporada}</small></td>
+    <td>${mi(c.valor_mi)}<br><small>${col(c)}</small></td></tr>`).join('') + '</tbody>';
+}
+
+function filtrar() {
+  const t = $('f-time').value, tp = $('f-temp').value, r = $('f-res').value, q = $('f-nome').value.trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return D.contratacoes.filter(c => (!t || c.time === t) && (!tp || c.temporada == tp)
+    && (!r || (r === 'ok' && c.acerto) || (r === 'tit' && c.uso >= 0.5) || (r === 'pouco' && c.uso < 0.2 && c.avaliavel))
+    && (!q || c.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q)));
+}
+
+function tabela() {
+  const L = filtrar();
+  $('contagem').textContent = `${num(L.length)} contratações`;
+  $('tabela').innerHTML = `<thead><tr><th class="e">Jogador</th><th class="e esconde">Veio de</th><th>Idade</th><th>Pago</th><th class="esconde">Valor de mercado</th><th>Minutos</th><th>Uso</th><th>Nível</th><th>Entrega</th><th class="e">Resultado</th></tr></thead><tbody>` +
+    L.slice(0, mostrando).map(c => {
+      const res = !c.inscrito ? '<span class="pill" title="Não aparece em nenhum elenco da Série A na API">não inscrito</span>' : !c.avaliavel ? '<span class="pill">saiu logo</span>' : c.acerto ? '<span class="pill ok">acerto</span>'
+        : c.uso >= 0.5 ? '<span class="pill">titular</span>' : c.uso < 0.2 ? '<span class="pill ruim">pouco usado</span>' : '<span class="pill">rodou</span>';
+      const venda = c.venda_mi ? `<br><small>vendido por ${mi(c.venda_mi)}</small>` : '';
+      return `<tr><td class="e">${esc(c.nome)}<br><small>${esc(c.time)} ${c.temporada}${c.posicao ? ' · ' + esc(c.posicao) : ''}</small></td>
+      <td class="e esconde">${esc(c.de)}<br><small>${esc(c.origem)}</small></td><td>${c.idade ?? '–'}</td><td>${mi(c.valor_mi)}</td>
+      <td class="esconde">${c.mercado_mi ? mi(c.mercado_mi) : '–'}</td><td>${num(c.minutos)}</td><td>${pct(c.uso)}</td>
+      <td>${(c.nivel >= 0 ? '+' : '') + num(c.nivel, 2)}</td><td>${num(c.jogos_acima, 1)}</td><td class="e">${res}${venda}</td></tr>`;
+    }).join('') + '</tbody>';
+  $('mais').style.display = L.length > mostrando ? '' : 'none';
+}
+
+function validacao() {
+  const v = D.validacao, n = {base: 'Taxa média (sem modelo)', preco: 'Só o preço', completo: 'Preço, idade e origem'};
+  $('validacao').innerHTML = `<thead><tr><th class="e">Modelo</th><th>Log-loss</th><th>AUC</th></tr></thead><tbody>` +
+    Object.keys(n).map(k => `<tr><td class="e">${n[k]}</td><td>${num(v[k].log_loss, 3)}</td><td>${num(v[k].auc, 2)}</td></tr>`).join('') + '</tbody>';
+  const r = D.resumo;
+  $('leitura').innerHTML = `Log-loss menor é melhor; AUC de 0,5 é sorteio e 1 é acerto perfeito. Sozinho, o preço quase não separa acertos de erros (AUC ${num(v.preco.auc, 2)}): a correlação entre preço pago e parte dos minutos jogados é de ${num(r.spearman_preco_uso, 2)}, e entre preço e nível, ${num(r.spearman_preco_nivel, 2)}. Juntando idade e origem, o AUC sobe para ${num(v.completo.auc, 2)}: reforços mais velhos viram titulares com mais frequência, e jovens de até 22 anos raramente se firmam nas duas primeiras temporadas. Mesmo assim, a maior parte do acerto não é prevista por essas variáveis.`;
+}
+
+fetch('dados.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
+  D = d;
+  $('atualizado').textContent = 'Atualizado em ' + dataBR(d.gerado);
+  $('corte').textContent = dataBR(d.corte_transfermarkt);
+  cabecalho();
+  barras('preco', d.por_preco, ['Sem custo', 'Até 1 mi', '1 a 3 mi', '3 a 7 mi', '7 mi ou mais', 'Não divulgado']);
+  barras('idade', d.por_idade, ['Até 22', '23 a 26', '27 a 29', '30 ou mais']);
+  barras('origem', d.por_origem, ['Série A', 'Série B e abaixo', 'Base de outro clube', 'América do Sul', 'Europa', 'Outros países', 'Sem clube']);
+  barras('agio', d.por_agio, ['Abaixo do valor de mercado', 'Perto do valor (0,8 a 1,25x)', 'Acima do valor (mais de 1,25x)']);
+  clubes();
+  const ent = c => `entrega ${num(c.jogos_acima, 1)} · uso ${pct(c.uso)}`;
+  lista('melhores', d.melhores, ent); lista('piores', d.piores, c => `uso ${pct(c.uso)} · nível ${(c.nivel >= 0 ? '+' : '') + num(c.nivel, 2)}`); lista('gratis', d.gratis, ent);
+  [...new Set(d.contratacoes.map(c => c.time))].sort().forEach(t => $('f-time').insertAdjacentHTML('beforeend', `<option>${esc(t)}</option>`));
+  [...new Set(d.contratacoes.map(c => c.temporada))].sort().forEach(t => $('f-temp').insertAdjacentHTML('beforeend', `<option>${t}</option>`));
+  ['f-time', 'f-temp', 'f-res', 'f-nome'].forEach(id => $(id).addEventListener('input', () => { mostrando = 40; tabela(); }));
+  $('mais').addEventListener('click', () => { mostrando += 60; tabela(); });
+  tabela(); validacao();
+}).catch(e => { console.error(e); $('manchete').textContent = 'Não foi possível carregar os dados'; });
+</script>
+<script data-goatcounter="https://1921riuler.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
